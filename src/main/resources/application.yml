@@ -1,0 +1,74 @@
+spring:
+  application:
+    name: smart-parking-lot-system
+
+  # --- Default: in-memory H2 so the app runs with zero external setup ---
+  datasource:
+    url: jdbc:h2:mem:parkinglot;DB_CLOSE_DELAY=-1;MODE=PostgreSQL
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+    show-sql: false
+
+  h2:
+    console:
+      enabled: true          # browse the DB at http://localhost:8080/h2-console
+      path: /h2-console
+
+  sql:
+    init:
+      mode: never            # data is seeded programmatically via DataInitializer
+
+server:
+  port: 8080
+
+# Tariff configuration (currency units per hour, billed per started hour).
+# Edit here to re-price without touching code.
+parkinglot:
+  name: "Downtown Smart Parking"
+  tariff:
+    # base + per-hour rate by vehicle type
+    motorcycle:
+      base-fee: 10.0
+      hourly-rate: 5.0
+    car:
+      base-fee: 20.0
+      hourly-rate: 15.0
+    bus:
+      base-fee: 50.0
+      hourly-rate: 40.0
+  # Free grace period in minutes before any fee applies.
+  grace-period-minutes: 15
+
+logging:
+  level:
+    com.parkinglot: INFO
+
+---
+# --- Production profile: PostgreSQL. Activate with: --spring.profiles.active=prod ---
+spring:
+  config:
+    activate:
+      on-profile: prod
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/parkinglot}
+    driver-class-name: org.postgresql.Driver
+    username: ${DB_USERNAME:parkinglot}
+    password: ${DB_PASSWORD:parkinglot}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+  h2:
+    console:
+      enabled: false
